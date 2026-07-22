@@ -1,0 +1,14 @@
+.git
+.gitignore
+.next
+node_modules
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.db
+.env
+.env.local
+npm-debug.log*
+prd.md
+

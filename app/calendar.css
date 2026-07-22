@@ -1,0 +1,9 @@
+.legend .pending{background:var(--green)}
+.days .future{color:#b9bfbb}
+.homeGrid{grid-template-columns:1.35fr .65fr}
+.calendarNote{display:flex;flex-direction:column;justify-content:center}
+.calendarNote>small{color:var(--green);font-weight:800;letter-spacing:2px;font-size:10px}
+.calendarNote h2{margin:8px 0 16px}
+.calendarNote p{color:var(--muted);font-size:12px;line-height:1.8}
+.calendarNote a{color:var(--green);font-size:12px;text-decoration:none;font-weight:700;margin-top:8px}
+@media(max-width:760px){.homeGrid{grid-template-columns:1fr}}
