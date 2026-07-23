@@ -10,7 +10,7 @@ services:
     environment:
       FOOTBALL_DB_PATH: /app/data/football.db
     volumes:
-      - football-data:/app/data
+      - football-data-v2:/app/data
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
       interval: 30s
@@ -45,9 +45,8 @@ services:
       - football-network
 
 volumes:
-  football-data:
+  football-data-v2:
 
 networks:
   football-network:
     driver: bridge
-
