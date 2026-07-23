@@ -39,6 +39,23 @@ async def settle_recommendations()->dict:
     official={int(x['matchId']):x for x in results if str(x.get('matchResultStatus'))=='2' and x.get('sectionsNo999') and x.get('winFlag') in ('H','D','A')}
     updated=settled_count=0
     with conn() as c:
+        # Keep match metadata available for history even after a fixture is no
+        # longer returned by the selling endpoint.
+        for item in results:
+            match_id=item.get('matchId')
+            if match_id is None:continue
+            c.execute('''INSERT INTO matches(id,match_no,league,home_team,away_team,match_time,status,home_odds,draw_odds,away_odds)
+                VALUES(?,?,?,?,?,?,"pending",?,?,?)
+                ON CONFLICT(id) DO UPDATE SET
+                    match_no=COALESCE(excluded.match_no,matches.match_no),
+                    league=COALESCE(excluded.league,matches.league),
+                    home_team=COALESCE(excluded.home_team,matches.home_team),
+                    away_team=COALESCE(excluded.away_team,matches.away_team),
+                    match_time=COALESCE(matches.match_time,excluded.match_time)''',(
+                int(match_id),item.get('matchNumStr'),item.get('leagueNameAbbr'),
+                item.get('allHomeTeam') or item.get('homeTeam'),
+                item.get('allAwayTeam') or item.get('awayTeam'),
+                item.get('matchDate'),item.get('h'),item.get('d'),item.get('a')))
         for match_id,item in official.items():
             cur=c.execute("UPDATE matches SET score=?,result=?,status='finished' WHERE id=? AND status!='finished'",(item['sectionsNo999'],item['winFlag'],match_id));updated+=cur.rowcount
         recommendations=c.execute("SELECT id,total_odds,date FROM recommendations WHERE status='pending'").fetchall()

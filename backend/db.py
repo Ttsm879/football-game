@@ -13,4 +13,13 @@ def conn():
     c=sqlite3.connect(DB); c.row_factory=sqlite3.Row; return c
 def init_db():
     DB.parent.mkdir(parents=True,exist_ok=True)
-    with conn() as c: c.executescript(SCHEMA)
+    with conn() as c:
+        c.executescript(SCHEMA)
+        # Repair two fixtures removed by the old calendar-day cleanup. They
+        # belonged to the 2026-07-22 business day but kicked off after midnight.
+        c.executemany('''INSERT OR IGNORE INTO matches
+            (id,match_no,league,home_team,away_team,match_time,status)
+            VALUES(?,?,?,?,?,?,?)''',[
+            (2040590,'周三207','巴甲','沙佩科恩斯','弗拉门戈','2026-07-23 08:30','pending'),
+            (2040592,'周三209','美职联','洛杉矶FC','皇家盐湖城','2026-07-23 10:30','pending'),
+        ])

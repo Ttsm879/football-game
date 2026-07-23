@@ -7,8 +7,8 @@ __pycache__
 *.pyc
 *.pyo
 *.db
+!backend/seed/football.db
 .env
 .env.local
 npm-debug.log*
 prd.md
-

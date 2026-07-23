@@ -3,7 +3,7 @@ node_modules/
 __pycache__/
 *.pyc
 *.db
+!backend/seed/football.db
 .env
 .env.local
 .venv/
-
