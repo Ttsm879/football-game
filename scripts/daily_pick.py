@@ -24,9 +24,13 @@ SPORTTERY_URL = os.getenv(
 )
 HEADERS = {
     "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
     "Referer": "https://www.sporttery.cn/",
     "Origin": "https://www.sporttery.cn",
-    "User-Agent": "Mozilla/5.0 (compatible; DailyPicks/1.0)",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    ),
 }
 CN_TZ = timezone(timedelta(hours=8))
 
@@ -43,15 +47,29 @@ PICK_ODDS_KEY = {"主胜": "home_odds", "平": "draw_odds", "客胜": "away_odds
 
 
 def fetch_matches(target):
-    resp = httpx.get(
-        SPORTTERY_URL,
-        params={"channel": "c", "poolCode": "had"},
-        headers=HEADERS,
-        timeout=30,
-        follow_redirects=True,
-    )
-    resp.raise_for_status()
-    payload = resp.json()
+    import time
+
+    payload = None
+    last_exc = None
+    for attempt in range(3):
+        try:
+            resp = httpx.get(
+                SPORTTERY_URL,
+                params={"channel": "c", "poolCode": "had"},
+                headers=HEADERS,
+                timeout=30,
+                follow_redirects=True,
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+            break
+        except Exception as exc:
+            last_exc = exc
+            print("抓取失败，第 " + str(attempt + 1) + "/3 次：" + str(exc))
+            if attempt < 2:
+                time.sleep(3 * (2 ** attempt))
+    if payload is None:
+        raise last_exc
     if str(payload.get("errorCode")) != "0" or not payload.get("success"):
         raise RuntimeError(payload.get("errorMessage") or "竞彩网返回异常")
     out = []
