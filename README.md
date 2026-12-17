@@ -1,3 +1,12 @@
+> ## GitHub Actions 每日推荐（本 Fork 新增）
+>
+> - 工作流：`.github/workflows/daily.yml`，脚本：`scripts/daily_pick.py`，结果写入 `latest-pick.md` 与 `reports/YYYY-MM-DD.md`。
+> - 定时（UTC，北京时间减 8）：每天 UTC 00/01/02/04/07/09/10，即北京 08/09/10/12/15/17/18 点；也支持手动 Run workflow。
+> - AI 分析：在仓库 Settings → Secrets and variables → Actions 新建 secret `DEEPSEEK_API_KEY`（可选；不填则用赔率隐含概率分析）。
+> - ⚠️ 已知限制：竞彩网接口对 GitHub Actions 境外 IP 返回 567 拦截，脚本会降级显示“今日休息”。本地/国内服务器运行可正常抓取。
+>
+> ---
+>
 # 胜算｜每日二串一
 
 根据 `prd.md` 实现的 Next.js + FastAPI MVP，包含今日推荐、比赛分析、历史战绩、红黑日历、统计中心、SQLite、定时任务与 DeepSeek AI 分析。
